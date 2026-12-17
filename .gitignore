@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtuelle Umgebungen - jeder legt seine eigene an
+venv/
+.venv/
+env/
+
+# Editor / Betriebssystem
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Builds, falls spaeter eine .exe entsteht
+build/
+dist/
+*.spec
+*.zip
