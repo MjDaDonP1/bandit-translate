@@ -1,0 +1,5 @@
+# Sprachpakete und Programmteile nie als Text behandeln, sonst stimmt die Pruefsumme nicht mehr
+packs/** binary
+*.bin binary
+*.wasm binary
+*.sh text eol=lf

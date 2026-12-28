@@ -1,0 +1,192 @@
+/* Bandit Translate · Copyright (C) 2026 Marvin Jaenich (ColdFro Games) · SPDX-License-Identifier: GPL-3.0-or-later */
+:root {
+  --cab: #071537; --cab-lo: #04102a; --panel: #0d2456; --bezel: #7f9ad6; --glass: #061430;
+  --txt: #e8f2ff; --neon: #35e4ff; --gold: #ffcf4d; --red: #ff3b5c; --dim: #1b3a74;
+  --chrome: #b9c7e6; --mono: Consolas, "DejaVu Sans Mono", "Roboto Mono", monospace;
+  --ipa: "Segoe UI", "DejaVu Sans", "Noto Sans", Roboto, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body {
+  background: radial-gradient(circle at 50% 0, #0d2456, var(--cab-lo) 65%) var(--cab-lo);
+  color: var(--txt); font: 15px/1.4 "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  display: flex; align-items: center; justify-content: center;
+  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+}
+button, select { font: bold 13px/1 "Segoe UI", Roboto, "Noto Sans", sans-serif; color: var(--txt); cursor: pointer; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+#machine {
+  position: relative; width: 100%; max-width: 860px; height: min(100%, 540px);
+  background: var(--cab); border: 3px solid var(--bezel); border-radius: 18px;
+  box-shadow: inset 0 0 0 2px var(--dim), 0 14px 40px #0008;
+  padding: 18px 70px 8px 16px; display: flex; flex-direction: column; gap: 10px;
+}
+#machine.kbd-open { height: min(100%, 760px); }
+#lamps { position: absolute; top: 4px; left: 28px; right: 28px; display: flex; justify-content: space-between; }
+#lamps i { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); }
+#lamps i.a { background: var(--neon); } #lamps i.b { background: var(--gold); }
+#lamps i.r { background: var(--red); } #lamps i.o { background: var(--dim); }
+
+h1 {
+  font: 900 clamp(13px, 3.4vw, 19px)/1 "Arial Black", "Segoe UI Black", Roboto, sans-serif;
+  letter-spacing: .28em; text-indent: .28em; text-align: center; white-space: nowrap; overflow: hidden;
+  color: var(--gold); background: var(--panel); border: 2px solid var(--gold); border-radius: 10px; padding: 9px 4px;
+}
+#heads { display: grid; grid-template-columns: 1fr 44px 1fr; gap: 8px; }
+#heads select { background: var(--dim); color: var(--gold); border: 0; border-radius: 6px; height: 36px; padding: 0 10px; min-width: 0; width: 100%; }
+#swap { background: none; border: 0; color: var(--neon); font-size: 22px; }
+
+#reels { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.reel { background: var(--glass); border: 4px solid var(--bezel); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--neon); min-height: 0; display: flex; }
+#inp, #out {
+  flex: 1; width: 100%; min-width: 0; background: none; border: 0; resize: none; overflow: auto; padding: 10px;
+  color: var(--txt); font: 15px/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text;
+}
+#inp:focus-visible, #out:focus-visible { outline-offset: -3px; }
+#inp::placeholder { color: var(--bezel); opacity: 1; }
+#out { color: var(--gold); }
+
+#phonrow { display: flex; gap: 8px; }
+#phon {
+  flex: 1; min-width: 0; min-height: 48px; background: var(--glass); border: 1px solid var(--neon); border-radius: 8px; color: var(--neon); text-align: left;
+  font: 14px/1.4 var(--ipa); padding: 4px 10px; white-space: nowrap; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--dim) transparent; user-select: text;
+}
+#phon span { display: block; width: max-content; }
+#phon b { color: var(--bezel); font: bold 11px/1 var(--mono); }
+#phon.empty { color: var(--bezel); }
+.ipa { font-family: var(--ipa); font-style: normal; }
+
+#kbd { background: var(--glass); border: 1px solid var(--bezel); border-radius: 10px; padding: 5px; }
+#kbd[hidden] { display: none; }
+#keyinfo { min-height: 34px; padding: 1px 4px 4px; font-size: 12.5px; line-height: 1.25; display: flow-root; }
+#keyinfo b { color: var(--gold); font-size: 15px; } #keyinfo i { color: var(--neon); font: 14px/1 var(--ipa); }
+#keys { display: grid; gap: 4px; touch-action: manipulation; user-select: none; }
+#keys div { display: flex; gap: 4px; justify-content: center; }
+#keys button {
+  flex: 1 1 0; min-width: 0; max-width: 74px; height: 36px; padding: 0; background: var(--dim); border: 1px solid var(--bezel); border-radius: 6px;
+  font-size: 16px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+}
+#keys small { font-size: 9.5px; line-height: 1; font-weight: normal; color: var(--neon); white-space: nowrap; }
+#keys button:hover { border-color: var(--gold); } #keys button:active, #keys button[aria-pressed="true"], #kbdbtn[aria-pressed="true"] { background: var(--gold); color: var(--cab-lo); }
+#keys button:active small { color: var(--cab-lo); }
+#keys .wide { flex-grow: 1.5; max-width: 110px; background: var(--panel); font-size: 15px; } #keys .space { flex-grow: 5; max-width: none; font-size: 11px; font-weight: normal; }
+#keys .main { background: var(--gold); color: var(--cab-lo); }
+
+#kbdbtn, #helpbtn, #infobtn, #bar button { background: var(--dim); border: 1px solid var(--bezel); border-radius: 7px; min-height: 34px; padding: 0 12px; }
+#helpbtn, #kbdbtn { min-width: 38px; }
+#kbdbtn { font-size: 19px; padding: 0 6px; }
+/* Normen, die Figur von ColdFro Games. Immer auf Eisblau, auf dunklem Grund sieht man ihn nicht. */
+.normen { display: block; width: 24px; height: 24px; border-radius: 5px; background: #bfefff; image-rendering: pixelated; }
+#infobtn { padding: 0 6px; }
+#bar { display: flex; align-items: center; gap: 8px; }
+#bar .main { background: var(--gold); color: var(--cab-lo); border-color: var(--gold); }
+#led { width: 11px; height: 11px; border-radius: 50%; background: var(--neon); flex: none; }
+#stat { flex: 1; min-width: 0; font: 13px/1.2 var(--mono); text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.desk { display: none !important; }
+.shell-desktop .desk { display: block !important; }
+.shell-desktop #paste, .shell-desktop footer { display: none; }
+footer { text-align: center; }
+#foot { background: none; border: 0; padding: 4px 8px; font-size: 11px; font-weight: normal; color: var(--bezel); }
+
+#lever { position: absolute; right: 14px; top: 50%; width: 42px; height: 170px; margin-top: -85px; background: none; border: 0; padding: 0; touch-action: manipulation; }
+#lever i { position: absolute; left: 17px; top: 34px; width: 8px; bottom: 26px; border-radius: 4px; background: linear-gradient(90deg, #fff, var(--chrome) 40%, #6f7fa5); transition: top .14s; }
+#lever::after { content: ""; position: absolute; left: 1px; right: 1px; bottom: 0; height: 40px; background: var(--panel); border: 2px solid var(--bezel); border-radius: 10px; }
+#lever b { position: absolute; left: 3px; top: 0; width: 36px; height: 36px; border-radius: 50%; border: 3px solid var(--gold); background: radial-gradient(circle at 35% 30%, #ff93a6, var(--red) 45%); transition: top .14s; }
+#lever.pull b { top: 60px; } #lever.pull i { top: 90px; }
+
+/* RESET steht am Automaten direkt unter dem Hebel und leuchtet, solange eine Runde läuft */
+#reset {
+  position: absolute; right: 9px; top: calc(50% + 95px); width: 52px; height: 36px; padding: 0; touch-action: manipulation;
+  background: var(--dim); border: 1px solid var(--bezel); border-radius: 8px; font-size: 12px;
+}
+.playing #reset { background: var(--red); border-color: var(--gold); }
+.playing #out::first-line { font-size: 1.35em; font-weight: bold; color: var(--txt); }
+
+dialog { margin: auto; width: min(560px, 94vw); height: min(600px, 90vh); background: var(--cab); color: var(--txt); border: 3px solid var(--bezel); border-radius: 16px; padding: 14px; }
+dialog[open] { display: flex; flex-direction: column; gap: 10px; }
+dialog::backdrop { background: #000a; }
+h2 { font-size: 15px; letter-spacing: .3em; text-align: center; color: var(--gold); }
+#helptext { flex: 1; min-height: 0; overflow: auto; background: var(--glass); border-radius: 8px; padding: 12px; font-size: 14px; user-select: text; }
+#helptext h3 { margin: 18px 0 6px; font-size: 13px; letter-spacing: .08em; color: var(--gold); } #helptext > h3:first-child, #helpline h3 { margin-top: 0; }
+#helptext ol, #helptext ul { padding-left: 20px; } #helptext li + li, #helptext p + p { margin-top: 5px; }
+#helptext .ipa { color: var(--neon); font-size: 1.08em; }
+#helptext select { background: var(--dim); color: var(--gold); border: 1px solid var(--bezel); border-radius: 6px; height: 34px; padding: 0 8px; }
+#soundnotes { margin-bottom: 8px; }
+.example { margin-top: 8px; padding: 8px 10px; border-left: 3px solid var(--gold); background: var(--cab); }
+.sound { display: grid; grid-template-columns: 38px 1fr; column-gap: 8px; padding: 5px 0; border-top: 1px solid var(--dim); }
+.sound > b { font-size: 19px !important; line-height: 1.2; grid-row: span 2; } .sound i { font-style: normal; grid-column: 2; color: var(--bezel); }
+#shortcuts { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; } #shortcuts dt { color: var(--neon); } #shortcuts dd { margin: 0; }
+#helpclose, #infoclose { background: var(--dim); border: 1px solid var(--bezel); border-radius: 7px; min-height: 40px; }
+#infotext { flex: 1; min-height: 0; overflow: auto; background: var(--glass); border-radius: 8px; padding: 12px; font-size: 14px; user-select: text; }
+#infotext h3 { margin: 14px 0 2px; font-size: 13px; letter-spacing: .08em; color: var(--gold); }
+#infotext p + p { margin-top: 6px; }
+#infotext a, #infotext .link, #infotext summary { color: var(--neon); }
+#infotext .link { background: none; border: 0; padding: 0; font: inherit; text-decoration: underline; }
+#infotext summary { margin-top: 8px; cursor: pointer; }
+#infotext pre { font: 11px/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.publisher { display: flex; align-items: center; gap: 14px; }
+.publisher p { min-width: 0; overflow-wrap: anywhere; }
+.publisher .normen { flex: none; width: 72px; height: 72px; border-radius: 10px; }
+.links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; }
+
+/* Handy: Walzen untereinander, größere Knöpfe */
+@media (max-width: 620px) {
+  body { padding: max(6px, env(safe-area-inset-top)) 6px max(6px, env(safe-area-inset-bottom)); }
+  #machine { height: 100%; padding: 18px 56px 6px 10px; }
+  #lever { right: 6px; } #reset { right: 3px; width: 48px; height: 44px; }
+  h1 { letter-spacing: .12em; text-indent: .12em; }
+  #reels { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+  #inp, #out { font-size: 16px; }
+  #bar { flex-wrap: wrap; }
+  #stat { flex: 1 0 calc(100% - 30px); }
+  #bar button { min-height: 44px; flex: 1; padding: 0 6px; }
+  #helpbtn, #kbdbtn { min-width: 40px; }
+  #phonrow { gap: 5px; } #helpbtn, #kbdbtn { padding: 0 4px; }
+  #helpbtn, #infobtn, #kbdbtn { min-height: 44px; }
+  .normen { width: 30px; height: 30px; }
+}
+
+/* Handy hochkant: Die Lautschrift bekommt die ganze Breite, die Knöpfe stehen beschriftet darunter */
+@media (max-width: 620px) and (min-height: 600px) {
+  #phonrow { flex-wrap: wrap; } #phon { flex-basis: 100%; }
+  #kbdbtn, #helpbtn { flex: 1; font-size: 13px; }
+  #kbdbtn::after { content: " TASTATUR"; } #helpbtn::after { content: " LAUTSCHRIFT"; }
+}
+
+/* Kleiner Bildschirm mit offener Tastatur: nur Eingabe, Lautschrift und Tasten */
+@media (max-width: 620px), (max-height: 480px) {
+  .kbd-open .reel + .reel, .kbd-open #bar, .kbd-open footer, .kbd-open #lever, .kbd-open h1 { display: none; }
+  #machine.kbd-open { padding-right: 10px; } .kbd-open #reels { grid-template: 1fr / 1fr; }
+  .kbd-open .reel { position: relative; } .kbd-open #reset { top: 2px; right: 2px; width: 52px; height: 32px; } .kbd-open #inp { padding-right: 60px; }
+  /* In der Runde stehen oben die Zeit und das gesuchte Wort */
+  .playing.kbd-open #heads, .playing.kbd-open #bar button { display: none; } .playing.kbd-open #bar { display: flex; order: -1; }
+  .playing.kbd-open .reel + .reel { display: flex; order: -1; } .playing.kbd-open #reels { grid-template: 96px minmax(0, 1fr) / 1fr; gap: 6px; } .playing.kbd-open #out { padding: 5px 10px; }
+  .kbd-open #kbd { margin: 0 -4px; padding: 4px 2px; } .kbd-open #keys, .kbd-open #keys div { gap: 3px; }
+  .kbd-open #keys button { height: clamp(32px, 7.2vh, 46px); } .kbd-open #keys small { font-size: 8.5px; letter-spacing: -.02em; }
+}
+/* Handy quer: jede Zeile so flach wie möglich, damit das Textfeld lesbar bleibt */
+@media (max-height: 480px) {
+  #machine.kbd-open { padding: 14px 10px 4px; gap: 5px; }
+  .kbd-open #reels { min-height: 44px; } .playing.kbd-open #reels { grid-template: 1fr / 1fr 1fr; } .kbd-open #inp, .kbd-open #out { padding: 5px 10px; } .kbd-open #inp { padding-right: 60px; } .kbd-open #keys button { height: 29px; } .kbd-open #keys small { font-size: 8px; }
+  .kbd-open #keyinfo { min-height: 20px; padding: 0 4px 2px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .kbd-open #phon { min-height: 32px; padding: 3px 10px; } .kbd-open #phonrow button:not(#phon) { min-height: 32px; height: 32px; }
+}
+
+/* Desktop-App: das Fenster IST der Automat und lässt sich am Gehäuse ziehen */
+.shell-desktop body { padding: 0; background: var(--cab-lo); }
+.shell-desktop #machine { height: 100%; max-width: none; border-radius: 0; padding: 16px 66px 10px 14px; gap: 7px; -webkit-app-region: drag; }
+.shell-desktop button, .shell-desktop select, .shell-desktop .reel, .shell-desktop #phon, .shell-desktop #kbd, .shell-desktop dialog { -webkit-app-region: no-drag; }
+.shell-desktop #inp, .shell-desktop #out { font-size: 14px; padding: 8px; }
+.shell-desktop #reset { right: 7px; height: 30px; }
+.shell-desktop #bar button { min-height: 28px; font-size: 12px; padding: 0 9px; }
+.shell-desktop #heads select { height: 28px; }
+.shell-desktop h1 { padding: 6px; }
+
+@media (prefers-reduced-motion: reduce) { #lever i, #lever b { transition: none; } }
+
+/* Sehr schmale Handys: Sprachnamen müssen ganz zu lesen sein */
+@media (max-width: 380px) {
+  #heads { grid-template-columns: 1fr 30px 1fr; gap: 4px; }
+  #heads select { font-size: 11px; padding: 0 0 0 5px; letter-spacing: 0; }
+}

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<!--
+  Bandit Translate
+  Copyright (C) 2026 Marvin Jaenich (ColdFro Games) - https://coldfrogames.online
+
+  Dieses Programm ist freie Software: Du darfst es unter den Bedingungen der GNU General Public
+  License (Version 3 oder später) der Free Software Foundation weitergeben und verändern.
+  Es kommt OHNE JEDE GEWÄHRLEISTUNG. Lizenztexte, auch der Fremdsoftware: lizenzen.txt
+  Quellcode: https://github.com/MjDaDonP1/bandit-translate
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob:; img-src 'self' data:; style-src 'self'; object-src 'none'; base-uri 'none'">
+  <meta name="theme-color" content="#04102a">
+  <meta name="description" content="Übersetzer im Spielautomaten-Look für 7 Sprachen, mit Lautschrift, passender Tastatur und Vokabelrunde. Dein Text bleibt auf deinem Gerät.">
+  <meta name="author" content="Marvin Jaenich (ColdFro Games)">
+  <meta name="publisher" content="ColdFro Games, https://coldfrogames.online">
+  <meta name="copyright" content="© 2026 Marvin Jaenich (ColdFro Games)">
+  <title>Bandit Translate</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="machine">
+    <div id="lamps" aria-hidden="true"></div>
+    <h1>BANDIT TRANSLATE</h1>
+
+    <div id="heads">
+      <select id="src" aria-label="Ausgangssprache"></select>
+      <button id="swap" title="Sprachen tauschen" aria-label="Sprachen tauschen">⇄</button>
+      <select id="dst" aria-label="Zielsprache"></select>
+    </div>
+
+    <div id="reels">
+      <div class="reel"><textarea id="inp" aria-label="Text zum Übersetzen" placeholder="Text eingeben oder einfügen" spellcheck="false"></textarea>
+        <button id="reset" title="Zurück auf Anfang: Runde beenden, alles leeren" aria-label="Zurücksetzen: Runde beenden und alles leeren">RESET</button></div>
+      <div class="reel"><div id="out" role="region" aria-label="Übersetzung" aria-live="polite" tabindex="0"></div></div>
+    </div>
+
+    <div id="phonrow">
+      <button id="phon" aria-label="Lautschrift, antippen erklärt die Zeichen"></button>
+      <button id="kbdbtn" title="Tastatur der Sprache ein- und ausblenden" aria-label="Tastatur" aria-pressed="false">⌨</button>
+      <button id="helpbtn" title="So liest du die Lautschrift" aria-label="Hilfe zur Lautschrift">?</button>
+      <button id="infobtn" title="Info und Impressum" aria-label="Info und Impressum"><img class="normen" src="icons/normen.png" alt=""></button>
+    </div>
+
+    <div id="kbd" hidden>
+      <p id="keyinfo" aria-live="polite"></p>
+      <div id="keys" role="group" aria-label="Bildschirmtastatur"></div>
+    </div>
+
+    <div id="bar">
+      <span id="led"></span><span id="stat" role="status">BEREIT</span>
+      <button id="go" class="main">ÜBERSETZEN</button>
+      <button id="paste">EINFÜGEN</button>
+      <button id="copy">KOPIEREN</button>
+      <button id="time" title="Rundenzeit der Vokabelrunde">60 S</button>
+      <button id="hide" class="desk" title="Ausblenden (Esc)">ESC</button>
+      <button id="quit" class="desk" title="Beenden (Shift + Esc)">X</button>
+    </div>
+
+    <button id="lever" title="Vokabelrunde starten" aria-label="Hebel: Vokabelrunde starten"><i></i><b></b></button>
+    <footer><button id="foot">© 2026 ColdFro Games · v<span class="version"></span> · <u>Info &amp; Impressum</u></button></footer>
+  </main>
+
+  <dialog id="help">
+    <h2>LAUTSCHRIFT</h2>
+    <div id="helptext" tabindex="0">
+      <section id="helpline" hidden>
+        <h3>DIE ZEICHEN IN DEINER ZEILE</h3>
+        <div id="linesounds"></div>
+      </section>
+
+      <h3>SO LIEST DU LAUTSCHRIFT</h3>
+      <ol>
+        <li>Lautschrift zeigt, wie ein Wort klingt, nicht, wie man es schreibt. <b>Jedes Zeichen ist ein Laut.</b> Lies von links nach rechts und lass nichts weg: Stumme Buchstaben gibt es hier nicht.</li>
+        <li>Suche zuerst das <b class="ipa">ˈ</b>. Die Silbe direkt danach sprichst du am kräftigsten: <span class="ipa">ˈvasɐ</span> = <b>WAS</b>-ser.</li>
+        <li>Die Buchstaben <span class="ipa">a b d f ɡ h k l m n p t</span> liest du wie im Deutschen.</li>
+        <li>Vorsicht bei diesen, sie sehen vertraut aus, klingen aber anders:
+          <span class="ipa">v</span> = deutsches w · <span class="ipa">z</span> = weiches s wie in „Sonne“ · <span class="ipa">s</span> = immer scharf wie ß ·
+          <span class="ipa">x</span> = ch wie in „Bach“ · <span class="ipa">y</span> = ü · <span class="ipa">j</span> = j wie in „ja“ · <span class="ipa">w</span> = englisches w.</li>
+        <li>Alle anderen Zeichen schlägst du unten nach. Dort steht zu jedem ein Beispiel.</li>
+      </ol>
+      <p class="example"><b>Beispiel:</b> „спасибо“ (danke) = <span class="ipa">spɐˈsʲibə</span><br>
+        <span class="ipa">spɐ</span> spa, das a kurz und dunkel → <span class="ipa">ˈsʲi</span> betont: scharfes s, weich mit einem Hauch j, dann i → <span class="ipa">bə</span> b und das dumpfe e aus „bitte“.<br>
+        Zusammen: spa-<b>SSJI</b>-be.</p>
+
+      <h3>ZUSATZZEICHEN</h3>
+      <div id="marks"></div>
+
+      <h3><label for="soundlang">ALLE ZEICHEN FÜR</label> <select id="soundlang"></select></h3>
+      <ul id="soundnotes"></ul>
+      <div id="sounds"></div>
+
+      <h3>TASTATUR</h3>
+      <p>Der Knopf ⌨ zeigt die Tastatur der Sprache, in der du schreibst, mit allen Sonderzeichen. Klein auf der Taste steht, wie sie auf Deutsch ungefähr klingt. Zeig auf eine Taste oder tippe sie an, dann steht darüber die genaue Aussprache.</p>
+
+      <h3>WOHER DIE LAUTSCHRIFT KOMMT</h3>
+      <p>Sie entsteht auf deinem Gerät: mit eSpeak NG und eigenen Ausspracheregeln für Russisch und Kiswahili. Bei Namen und Fremdwörtern kann sie danebenliegen.</p>
+
+      <h3>VOKABELRUNDE</h3>
+      <p>Hebel ziehen: 10 Wörter auf Zeit. Antwort links eingeben, Enter drücken. Das geht in allen Sprachen sofort und ohne Internet. Die Rundenzeit stellst du mit dem Knopf „60 S“ oder einem Rechtsklick auf den Hebel um. <b>RESET</b> beendet die Runde jederzeit und bringt dich zurück zum Übersetzer.</p>
+
+      <h3>TASTEN</h3>
+      <dl id="shortcuts">
+        <dt>Enter</dt><dd>übersetzen / Antwort abschicken</dd>
+        <dt>Shift + Enter</dt><dd>Zeilenumbruch</dd>
+        <dt>RESET</dt><dd>zurück auf Anfang: Runde beenden, alles leeren. Noch einmal gedrückt: auch wieder Englisch → Deutsch</dd>
+        <dt>Esc</dt><dd>Tastatur schließen, Runde abbrechen</dd>
+        <dt class="desk">Esc</dt><dd class="desk">sonst: Fenster ausblenden</dd>
+        <dt class="desk">Shift + Esc</dt><dd class="desk">beenden</dd>
+        <dt class="desk">Alt + Shift + Q</dt><dd class="desk">Fenster ein- und ausblenden, markierten Text übernehmen (in jedem Programm)</dd>
+        <dt class="desk">Gehäuse ziehen</dt><dd class="desk">Fenster verschieben</dd>
+      </dl>
+
+      <h3>DATENSCHUTZ</h3>
+      <p>Dein Text wird auf deinem Gerät übersetzt und nirgendwohin geschickt. Deutsch und Englisch sind dabei. Die anderen fünf Sprachen werden beim ersten Mal einmalig aus dem Internet geladen, von GitHub oder coldfrogames.online (je Richtung etwa 15 bis 23 MB, Kiswahili rund 60 MB) und bleiben dann gespeichert.</p>
+      <p>Herausgeber, Version und Lizenzen zeigt der Knopf mit der Figur neben dem „?“.</p>
+    </div>
+    <button id="helpclose">SCHLIESSEN</button>
+  </dialog>
+
+  <dialog id="info">
+    <h2>INFO &amp; IMPRESSUM</h2>
+    <div id="infotext" tabindex="0">
+      <div class="publisher">
+        <img class="normen" src="icons/normen.png" alt="Normen, die Pixelfigur von ColdFro Games">
+        <p><b>ColdFro Games</b><br>Marvin Jaenich, Aalen<br>
+          <a href="mailto:hello@coldfrogames.online" target="_blank">hello@coldfrogames.online</a></p>
+      </div>
+      <p class="links">
+        <a href="https://coldfrogames.online/" target="_blank" rel="noopener noreferrer">Website</a>
+        <a href="https://coldfrogames.online/impressum.html" target="_blank" rel="noopener noreferrer">Impressum</a>
+        <a href="https://coldfrogames.online/datenschutz.html" target="_blank" rel="noopener noreferrer">Datenschutz</a>
+        <a href="https://github.com/MjDaDonP1/bandit-translate" target="_blank" rel="noopener noreferrer">Quellcode und Updates</a>
+      </p>
+
+      <h3>VERSION</h3>
+      <p>Bandit Translate <span class="version"></span> vom 28.12.2026</p>
+
+      <h3>DEIN TEXT</h3>
+      <p>Übersetzt wird auf deinem Gerät, dein Text wird nirgendwohin geschickt. Deutsch und Englisch sind dabei.
+        Kiswahili, Französisch, Spanisch, Italienisch und Russisch lädt das Programm beim ersten Mal von GitHub oder coldfrogames.online. Dabei sieht der Server
+        deine IP-Adresse, wie bei jedem Aufruf einer Webseite.</p>
+
+      <h3>MASCHINELLE ÜBERSETZUNG</h3>
+      <p>Übersetzungen können falsch sein. Verlass dich bei Verträgen, Medizin und Behörden nicht darauf.</p>
+
+      <h3>LIZENZ</h3>
+      <p>© 2026 Marvin Jaenich (ColdFro Games). Freie Software unter der GNU GPL Version 3 oder später: Du darfst
+        das Programm nutzen, weitergeben und verändern. Veränderte Fassungen müssen als verändert erkennbar sein
+        und dürfen mit dem Namen ColdFro Games und der Figur Normen nicht so auftreten, als kämen sie von mir.</p>
+      <p>Das Programm ist kostenlos und kommt ohne Gewährleistung, soweit das Gesetz das zulässt.</p>
+
+      <h3>FREMDSOFTWARE</h3>
+      <p>Übersetzung: Bergamot Translator und Sprachmodelle von Mozilla (MPL-2.0), Kiswahili-Modelle
+        vom HPLT-Projekt (CC BY 4.0, auf 8 Bit verkleinert). Lautschrift: eSpeak NG (GPL-3.0 oder später). <span id="electron" hidden>Programmfenster: Electron (MIT) und Chromium.
+        <button id="chromium" class="link">Lizenzen von Chromium öffnen</button></span></p>
+      <details id="licenses"><summary>Alle Lizenztexte anzeigen</summary><pre></pre></details>
+    </div>
+    <button id="infoclose">SCHLIESSEN</button>
+  </dialog>
+
+  <script src="engine.js"></script>
+  <script src="phonetics.js"></script>
+  <script src="sounds.js"></script>
+  <script src="keyboard.js"></script>
+  <script src="words.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

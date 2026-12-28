@@ -1,22 +1,25 @@
-# Python
+# Signierschlüssel: NIEMALS ins Repo
+*.keystore
+*.jks
+
+# Gebaute Dateien gehören in ein GitHub-Release, nicht ins Repo
+node_modules/
+dist/
+desktop/dist/
+android/out/
+android/gen/
+android/classes/
+*.apk
+*.exe
+*.AppImage
+*.deb
+*.zip
+
 __pycache__/
 *.pyc
-*.pyo
-
-# Virtuelle Umgebungen - jeder legt seine eigene an
-venv/
-.venv/
-env/
-
-# Editor / Betriebssystem
-.vscode/
-.idea/
 .DS_Store
 Thumbs.db
 desktop.ini
 
-# Builds, falls spaeter eine .exe entsteht
-build/
-dist/
-*.spec
-*.zip
+# Originale der Sprachpakete, siehe tools/make-packs.mjs. Die fertigen Pakete in packs/ gehören ins Repo
+packs-raw/
